@@ -1,0 +1,53 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Node / Playground Frontend & Backend
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+
+# Compiler / Build / Native Artifacts (never commit binaries or proprietary artifacts)
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.obj
+*.o
+*.pdb
+*.ll
+*.bc
+*.qucif
+*.library
+*.ss
+*.sslang
+out/
+tmp/
+.cache/
+logs/
+*.log
