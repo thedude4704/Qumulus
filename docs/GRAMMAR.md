@@ -1,8 +1,8 @@
 # Qumulus Formal Grammar (Phase 1.1)
 
-> **Status:** Phase 1 Specification — EBNF reference for the Phase 2 indentation-aware lexer and parser implementation.
+> **Status:** Phase 2 C++ frontend complete. The authoritative ANTLR grammars are [QumulusLexer.g4](../language/grammar/QumulusLexer.g4) and [QumulusParser.g4](../language/grammar/QumulusParser.g4); CMake generates the C++ lexer and parser from them.
 
-The full machine-readable grammar is maintained in [language/grammar/qumulus.ebnf](../language/grammar/qumulus.ebnf).
+The language design is summarized in [language/grammar/qumulus.ebnf](../language/grammar/qumulus.ebnf); the `.g4` files are the parser-generation source of truth.
 
 ## 1. Lexical Tokens Overview
 

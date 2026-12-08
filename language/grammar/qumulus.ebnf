@@ -1,7 +1,7 @@
 (* ============================================================================
    Qumulus Programming Language — Formal Grammar (Phase 1.1)
    ISO/IEC 14977-style EBNF
-   Status: Specification Only (Parser implemented in Phase 2)
+   Status: Language-design reference; implementation grammars are QumulusLexer.g4 and QumulusParser.g4
    ============================================================================ *)
 
 (* ----------------------------------------------------------------------------
@@ -40,10 +40,10 @@ nested_unit_decl
    ---------------------------------------------------------------------------- *)
 
 attribute_app
-    = "#" , qualified_name , [ "(" , [ arg_list ] , ")" ] , NEWLINE ;
+    = "@" , qualified_name , [ "(" , [ arg_list ] , ")" ] , NEWLINE ;
 
 attribute_decl
-    = [ visibility ] , "attribute" , IDENT ,
+    = [ visibility ] , "attr" , IDENT ,
       [ "(" , [ param_list ] , ")" ] ,
       [ "inherits" , type_ref ] , NEWLINE ;
 
@@ -88,7 +88,7 @@ valt_decl
       ":" , NEWLINE , INDENT , { where_clause } , { valt_member } , DEDENT ;
 
 enum_decl
-    = [ visibility ] , "enum" , IDENT , [ ":" , type_ref ] ,
+    = [ visibility ] , "enum" , IDENT , [ "hasbase" , type_ref ] ,
       ":" , NEWLINE , INDENT , { enum_member } , DEDENT ;
 
 enum_member
@@ -114,8 +114,9 @@ exception_decl
    ---------------------------------------------------------------------------- *)
 
 global_function_decl
-    = ( "action" , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" , ":" , block )
-    | ( type_ref , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" , ":" , block ) ;
+    = [ "unsafe" ] ,
+      ( ( "action" , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" , ":" , block )
+      | ( type_ref , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" , ":" , block ) ) ;
 
 type_member
     = pass_stmt

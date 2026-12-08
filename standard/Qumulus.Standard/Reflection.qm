@@ -1,38 +1,60 @@
 unit Qumulus.Standard.Reflection
 
 pub type FieldInfo:
+    @Implemented("Qumulus.Standard.Reflection.FieldInfo.GetName()")
     pub runtime string GetName()
 
 pub type PropertyInfo:
+    @Implemented("Qumulus.Standard.Reflection.PropertyInfo.GetName()")
     pub runtime string GetName()
 
 pub type MethodInfo:
+    @Implemented("Qumulus.Standard.Reflection.MethodInfo.GetName()")
     pub runtime string GetName()
 
 pub type ConstructorInfo:
+    @Implemented("Qumulus.Standard.Reflection.ConstructorInfo.GetName()")
     pub runtime string GetName()
 
 pub type Type:
+    @Implemented("Qumulus.Standard.Reflection.Type.GetName()")
     pub runtime string GetName()
+    @Implemented("Qumulus.Standard.Reflection.Type.GetQualifiedName()")
     priv runtime string GetQualifiedName()
+    @Implemented("Qumulus.Standard.Reflection.Type.GetFullName()")
     priv runtime string GetFullName()
 
     pub prop string FullName:
         get:
             return self.GetQualifiedName()
 
+    @Implemented("Qumulus.Standard.Reflection.Type.GetType(string)")
     pub runtime static Type GetType(string qualifiedName)
+    @Implemented("Qumulus.Standard.Reflection.Type.IsClass()")
     pub runtime bool IsClass()
+    @Implemented("Qumulus.Standard.Reflection.Type.IsValueType()")
     pub runtime bool IsValueType()
+    @Implemented("Qumulus.Standard.Reflection.Type.IsEnum()")
     pub runtime bool IsEnum()
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttributeCount()")
     pub runtime int GetCustomAttributeCount()
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttributes()")
     pub runtime Attribute[] GetCustomAttributes()
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttribute(string)")
     pub runtime Attribute GetCustomAttribute(string name)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttributeTypeName(int)")
     pub runtime string GetCustomAttributeTypeName(int index)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttributeArgumentCount(int)")
     pub runtime int GetCustomAttributeArgumentCount(int index)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttributeArgumentTypeName(int,int)")
     pub runtime string GetCustomAttributeArgumentTypeName(int attributeIndex, int argumentIndex)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetCustomAttributeArgumentValue(int,int)")
     pub runtime string GetCustomAttributeArgumentValue(int attributeIndex, int argumentIndex)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetMethod(string)")
     pub runtime MethodInfo GetMethod(string signature)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetConstructor(string)")
     pub runtime ConstructorInfo GetConstructor(string signature)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetField(string)")
     pub runtime FieldInfo GetField(string name)
+    @Implemented("Qumulus.Standard.Reflection.Type.GetProperty(string)")
     pub runtime PropertyInfo GetProperty(string name)

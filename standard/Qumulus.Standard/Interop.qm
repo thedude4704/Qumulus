@@ -1,12 +1,12 @@
 unit Qumulus.Standard.Interop
 
-pub enum LibraryKind : int:
+pub enum LibraryKind hasbase int:
     SystemLibraries = 0
     Custom = 1
 
-pub enum CallingConvention : int:
+pub enum CallingConvention hasbase int:
     PlatformDefault = 0
     Cdecl = 1
 
-#CanBeUsedOn(SymbolKind.Method)
-pub attribute SymbolImportAttribute(LibraryKind kind, string library, string entryPoint)
+@CanBeUsedOn(SymbolKind.Method)
+pub attr SymbolImportAttribute(LibraryKind kind, string library, string entryPoint)

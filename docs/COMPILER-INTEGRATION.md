@@ -1,6 +1,6 @@
 # Compiler Integration & Private `.sslang` Boundary
 
-> **Status:** Phase 1 Updated — Incorporates `Qumulus.Standard`, `runtime`/`extern` bindings, inheritance lowering requirements, and the private `.sslang` project integration boundary. **No adapter code is implemented yet (Phase 4).**
+> **Status:** The public binder and adapter contract are implemented. A private, out-of-repository Windows x64 backend currently lowers a limited global-function subset; full language lowering and hosted compilation remain pending.
 
 ## 1. Objective
 
@@ -57,14 +57,28 @@ To support full Qumulus 1.0 compilation, the Phase 4 private adapter must map:
 | `type` & single inheritance (`inherits Base`, `base(...)`, `virtual`/`override`, `abstract`, `static`) | Map directly to class inheritance, base constructor chaining, dynamic dispatch, and abstract/static modifiers. |
 | `valt` | Map to value-type (`typeunit`) representation with copy semantics. |
 | `Qumulus.Standard` `runtime` declarations | Bind `Core`, `IO`, `Reflection`, and `Memory` `runtime` declarations to Quartzen runtime implementations. |
-| `extern` & `#SymbolImport` | Lower to link-time native symbols / external C-ABI declarations. |
+| `extern` & `@SymbolImport` | Lower to link-time native symbols / external C-ABI declarations. |
 | `operator`, `implicit`/`explicit` conversions, `as`/`is` | Lower to operator overloads, user-defined conversions, and checked casts. |
 | `unsafe`, `stackalloc`, `pin` | Lower to unsafe scopes, stack allocation, and GC pinning. |
 | Diagnostics | Map internal compiler/linker errors back to `QMxxxx` codes and original `.qm` UTF-8 spans without leaking private internals. |
 
-## 5. Missing Integration Requirements (Open for Phase 4)
+## 5. Remaining Integration Requirements
 
-1. **Public Adapter Interchange Schema (`compiler/adapter`):** To be finalized once the Phase 2–3 AST and Binder models are implemented.
-2. **`Qumulus.Standard` Symbol Table Mapping:** Exact mapping table from `Qumulus.Standard.*` `runtime` signatures to private runtime symbols (maintained strictly in the private adapter).
-3. **Diagnostic Span Translation:** Source-map protocol from backend artifacts back to `.qm` line/column spans.
-4. **Sandboxed Remote Service Protocol (Phase 5/7):** Authenticated HTTP/RPC schema between the public Playground backend and the private compiler host.
+1. **Broader Lowering:** Extend the private adapter beyond global functions and the verified Windows x64 subset.
+2. **`Qumulus.Standard` Symbol Table Mapping:** Map stable `ImplementedAttribute` identifiers to runtime implementations only in the private adapter.
+3. **Diagnostic Span Translation:** Preserve `.qm` spans while translating backend diagnostics.
+4. **Hosted Service:** Define authenticated HTTP/RPC between a hosted playground and the private compiler host. The checked-in playground API is local-only.
+
+## 6. Public Phase 3/4 API
+
+The public library exposes:
+
+- `qumulus::Bind` and the Qumulus 1.0 language/feature registry.
+- A `BoundCompilation` symbol model that retains syntax trees and source spans.
+- `qumulus::compiler::Compile`, which parses and binds before invoking a
+  `CompilerBackend`.
+- Backend-neutral output settings and `QMxxxx` diagnostics.
+
+The public adapter does not generate private project files or contain private
+compiler symbols. Runtime method identifiers are stable, public Qumulus paths;
+their implementation mapping is maintained only by the private backend.

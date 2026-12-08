@@ -1,6 +1,6 @@
 # Qumulus Syntax Reference (Phase 1.1)
 
-> **Status:** Phase 1 Specification Complete — Authoritative syntax reference for Qumulus 1.0 before Phase 2 parser implementation.
+> **Status:** Authoritative syntax reference for Qumulus 1.0; the Phase 2 parser is generated from the ANTLR grammars.
 
 ---
 
@@ -129,7 +129,7 @@ import Qumulus.Standard.Interop
 pub static type HostConsole:
     pub runtime static action WriteLine(string text)
 
-    #SymbolImport(LibraryKind.SystemLibraries, "c", "puts")
+    @SymbolImport(LibraryKind.SystemLibraries, "c", "puts")
     pub extern static int NativePuts(string text)
 ```
 
@@ -140,7 +140,7 @@ pub static type HostConsole:
 ```text
 unit Domain
 
-pub enum Status:
+pub enum Status hasbase int:
     Pending = 0
     Active = 1
     Closed = 2
@@ -148,8 +148,8 @@ pub enum Status:
 pub contract Serializable:
     string Serialize()
 
-#CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
-pub attribute TagAttribute(string label)
+@CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
+pub attr TagAttribute(string label)
 
 pub exception ValidationError:
     pub string field
