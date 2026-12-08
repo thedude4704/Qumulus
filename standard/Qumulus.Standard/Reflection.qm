@@ -1,0 +1,38 @@
+unit Qumulus.Standard.Reflection
+
+pub type FieldInfo:
+    pub runtime string GetName()
+
+pub type PropertyInfo:
+    pub runtime string GetName()
+
+pub type MethodInfo:
+    pub runtime string GetName()
+
+pub type ConstructorInfo:
+    pub runtime string GetName()
+
+pub type Type:
+    pub runtime string GetName()
+    priv runtime string GetQualifiedName()
+    priv runtime string GetFullName()
+
+    pub prop string FullName:
+        get:
+            return self.GetQualifiedName()
+
+    pub runtime static Type GetType(string qualifiedName)
+    pub runtime bool IsClass()
+    pub runtime bool IsValueType()
+    pub runtime bool IsEnum()
+    pub runtime int GetCustomAttributeCount()
+    pub runtime Attribute[] GetCustomAttributes()
+    pub runtime Attribute GetCustomAttribute(string name)
+    pub runtime string GetCustomAttributeTypeName(int index)
+    pub runtime int GetCustomAttributeArgumentCount(int index)
+    pub runtime string GetCustomAttributeArgumentTypeName(int attributeIndex, int argumentIndex)
+    pub runtime string GetCustomAttributeArgumentValue(int attributeIndex, int argumentIndex)
+    pub runtime MethodInfo GetMethod(string signature)
+    pub runtime ConstructorInfo GetConstructor(string signature)
+    pub runtime FieldInfo GetField(string name)
+    pub runtime PropertyInfo GetProperty(string name)

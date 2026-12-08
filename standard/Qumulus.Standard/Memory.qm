@@ -1,0 +1,9 @@
+unit Qumulus.Standard.Memory
+
+pub abstract type NativeMemory:
+    pub runtime static ulong Alloc(ulong size)
+    pub runtime static ulong AllocZeroed(ulong count, ulong elementSize)
+    pub runtime static ulong Realloc(ulong memory, ulong newSize)
+    pub runtime static action Free(ulong memory)
+    pub runtime static ulong Copy(ulong destination, ulong source, ulong size)
+    pub runtime static ulong Clear(ulong destination, ulong size)

@@ -1,0 +1,23 @@
+unit Main
+
+import Qumulus.Standard.Memory
+import Qumulus.Standard.Interop
+
+#CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
+pub attribute DocTagAttribute(string tag)
+
+#DocTag("native-interop")
+pub static type LowLevelHost:
+    #SymbolImport(LibraryKind.SystemLibraries, "c", "puts")
+    pub extern static int NativePuts(string text)
+
+unsafe action InspectStack():
+    buf := stackalloc int[4]
+    buf[0] = 100
+    PrintLine(buf[0])
+
+action Main():
+    InspectStack()
+    ptr := NativeMemory.Alloc(64ul)
+    if ptr != 0ul:
+        NativeMemory.Free(ptr)

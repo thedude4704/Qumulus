@@ -1,0 +1,44 @@
+unit Qumulus.Standard.IO
+
+pub static type Console:
+    pub runtime static action Write(object value)
+    pub runtime static action Write(int value)
+    pub runtime static action Write(float value)
+    pub runtime static action Write(bool value)
+    pub runtime static action Write(string value)
+
+    pub runtime static action WriteLine(object value)
+    pub runtime static action WriteLine(int value)
+    pub runtime static action WriteLine(float value)
+    pub runtime static action WriteLine(bool value)
+    pub runtime static action WriteLine(string value)
+
+action Print(string value):
+    Console.Write(value)
+
+action Print(int value):
+    Console.Write(value)
+
+action Print(float value):
+    Console.Write(value)
+
+action Print(bool value):
+    Console.Write(value)
+
+action Print(object value):
+    Console.Write(value)
+
+action PrintLine(string value):
+    Console.WriteLine(value)
+
+action PrintLine(int value):
+    Console.WriteLine(value)
+
+action PrintLine(float value):
+    Console.WriteLine(value)
+
+action PrintLine(bool value):
+    Console.WriteLine(value)
+
+action PrintLine(object value):
+    Console.WriteLine(value)

@@ -37,8 +37,8 @@ action Main():
     for s in scores:
         try:
             report := ScoreReport(s)
-            print(report.Summary())
+            PrintLine(report.Summary())
         catch (NegativeValueError err):
-            print(err.value)
+            PrintLine(err.value)
         finally:
             pass

@@ -1,5 +1,5 @@
 (* ============================================================================
-   Qumulus Programming Language — Formal Grammar (Phase 1)
+   Qumulus Programming Language — Formal Grammar (Phase 1.1)
    ISO/IEC 14977-style EBNF
    Status: Specification Only (Parser implemented in Phase 2)
    ============================================================================ *)
@@ -21,20 +21,34 @@ qualified_name
     = IDENT , { "." , IDENT } ;
 
 top_level_decl
-    = nested_unit_decl
-    | type_decl
-    | valtype_decl
-    | enum_decl
-    | contract_decl
-    | exception_decl
-    | global_function_decl ;
+    = { attribute_app } ,
+      ( nested_unit_decl
+      | type_decl
+      | valt_decl
+      | enum_decl
+      | contract_decl
+      | exception_decl
+      | attribute_decl
+      | global_function_decl ) ;
 
 nested_unit_decl
     = "unit" , IDENT , ":" , NEWLINE , INDENT ,
       { import_decl } , { top_level_decl } , DEDENT ;
 
 (* ----------------------------------------------------------------------------
-   2. Type Declarations
+   2. Attributes
+   ---------------------------------------------------------------------------- *)
+
+attribute_app
+    = "#" , qualified_name , [ "(" , [ arg_list ] , ")" ] , NEWLINE ;
+
+attribute_decl
+    = [ visibility ] , "attribute" , IDENT ,
+      [ "(" , [ param_list ] , ")" ] ,
+      [ "inherits" , type_ref ] , NEWLINE ;
+
+(* ----------------------------------------------------------------------------
+   3. Type Declarations
    ---------------------------------------------------------------------------- *)
 
 visibility
@@ -47,7 +61,16 @@ generic_params
     = "<" , IDENT , { "," , IDENT } , ">" ;
 
 where_clause
-    = "where" , IDENT , ":" , type_ref_list ;
+    = "where" , IDENT , ":" , constraint_expr , NEWLINE ;
+
+constraint_expr
+    = constraint_and , { "|" , constraint_and } ;
+
+constraint_and
+    = constraint_atom , { "&" , constraint_atom } ;
+
+constraint_atom
+    = type_ref | "(" , constraint_expr , ")" ;
 
 type_ref_list
     = type_ref , { "," , type_ref } ;
@@ -56,29 +79,28 @@ type_decl
     = { type_modifier } , "type" , IDENT , [ generic_params ] ,
       [ "inherits" , type_ref ] ,
       [ "implements" , type_ref_list ] ,
-      { where_clause } ,
-      ":" , NEWLINE , INDENT , { type_member } , DEDENT ;
+      ":" , NEWLINE , INDENT , { where_clause } , { type_member } , DEDENT ;
 
-valtype_decl
-    = [ visibility ] , "valtype" , IDENT , [ generic_params ] ,
+(* valt = value type / struct (Qucif typeunit equivalent) *)
+valt_decl
+    = [ visibility ] , "valt" , IDENT , [ generic_params ] ,
       [ "implements" , type_ref_list ] ,
-      { where_clause } ,
-      ":" , NEWLINE , INDENT , { valtype_member } , DEDENT ;
+      ":" , NEWLINE , INDENT , { where_clause } , { valt_member } , DEDENT ;
 
 enum_decl
     = [ visibility ] , "enum" , IDENT , [ ":" , type_ref ] ,
       ":" , NEWLINE , INDENT , { enum_member } , DEDENT ;
 
 enum_member
-    = IDENT , [ "=" , expr ] , NEWLINE ;
+    = { attribute_app } , IDENT , [ "=" , expr ] , NEWLINE ;
 
 contract_decl
     = [ visibility ] , "contract" , IDENT , [ generic_params ] ,
-      ":" , NEWLINE , INDENT , { contract_member } , DEDENT ;
+      ":" , NEWLINE , INDENT , { where_clause } , { contract_member } , DEDENT ;
 
 contract_member
-    = ( "action" , IDENT , "(" , [ param_list ] , ")" , NEWLINE )
-    | ( type_ref , IDENT , "(" , [ param_list ] , ")" , NEWLINE )
+    = ( "action" , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" , NEWLINE )
+    | ( type_ref , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" , NEWLINE )
     | ( "prop" , type_ref , IDENT , ":" , NEWLINE , INDENT ,
         { ( "get" | "set" ) , NEWLINE } , DEDENT ) ;
 
@@ -88,7 +110,7 @@ exception_decl
       ":" , NEWLINE , INDENT , { type_member } , DEDENT ;
 
 (* ----------------------------------------------------------------------------
-   3. Global Functions & Type Members
+   4. Global Functions & Type Members
    ---------------------------------------------------------------------------- *)
 
 global_function_decl
@@ -97,42 +119,55 @@ global_function_decl
 
 type_member
     = pass_stmt
-    | nested_type_decl
-    | field_decl
-    | prop_decl
-    | constructor_decl
-    | destructor_decl
-    | method_decl ;
+    | { attribute_app } ,
+      ( nested_type_decl
+      | field_decl
+      | prop_decl
+      | constructor_decl
+      | destructor_decl
+      | operator_decl
+      | conversion_decl
+      | method_decl ) ;
 
-valtype_member
+valt_member
     = pass_stmt
-    | field_decl
-    | prop_decl
-    | constructor_decl
-    | method_decl ;
+    | { attribute_app } ,
+      ( field_decl
+      | prop_decl
+      | constructor_decl
+      | operator_decl
+      | conversion_decl
+      | method_decl ) ;
 
 nested_type_decl
-    = type_decl | valtype_decl | enum_decl | contract_decl | exception_decl ;
+    = type_decl | valt_decl | enum_decl | contract_decl | exception_decl | attribute_decl ;
 
 field_decl
     = [ visibility ] , [ "static" ] , [ "const" ] , type_ref , IDENT , [ "=" , expr ] , NEWLINE ;
 
 prop_decl
-    = [ visibility ] , [ "static" ] , "prop" , type_ref , IDENT , ":" , NEWLINE ,
+    = [ visibility ] , [ "static" ] , [ "runtime" ] , "prop" , type_ref , IDENT , ":" , NEWLINE ,
       INDENT , prop_accessor , { prop_accessor } , DEDENT ;
 
 prop_accessor
     = [ visibility ] , "get" , ( NEWLINE | ( ":" , block ) )
     | [ visibility ] , "set" , ( NEWLINE | ( "(" , type_ref , IDENT , ")" , ":" , block ) | ( ":" , block ) ) ;
 
+(* runtime = Qucif implemented (body provided by runtime)
+   extern  = Qucif native (link-time C ABI native symbol) *)
+impl_modifier
+    = "runtime" | "extern" | "unsafe" ;
+
 constructor_decl
-    = [ visibility ] , "constructor" , "(" , [ param_list ] , ")" , ":" , block ;
+    = [ visibility ] , { impl_modifier } , "constructor" , "(" , [ param_list ] , ")" ,
+      ( ( ":" , block ) | NEWLINE ) ;
 
 destructor_decl
-    = "destructor" , "(" , ")" , ":" , block ;
+    = { impl_modifier } , "destructor" , "(" , ")" ,
+      ( ( ":" , block ) | NEWLINE ) ;
 
 method_modifier
-    = visibility | "static" | "virtual" | "override" | "abstract" ;
+    = visibility | "static" | "virtual" | "override" | "abstract" | impl_modifier ;
 
 method_decl
     = { method_modifier } , "action" , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" ,
@@ -140,18 +175,30 @@ method_decl
     | { method_modifier } , type_ref , IDENT , [ generic_params ] , "(" , [ param_list ] , ")" ,
       ( ( ":" , block ) | NEWLINE ) ;
 
+operator_decl
+    = { method_modifier } , type_ref , "operator" , overloadable_op , "(" , param_list , ")" ,
+      ( ( ":" , block ) | NEWLINE ) ;
+
+conversion_decl
+    = { method_modifier } , ( "implicit" | "explicit" ) , "operator" , type_ref , "(" , param , ")" ,
+      ( ( ":" , block ) | NEWLINE ) ;
+
+overloadable_op
+    = "+" | "-" | "*" | "/" | "%" | "==" | "!=" | "<=" | ">=" | "<" | ">"
+    | "&" | "|" | "^" | "!" | "~" | "<<" | ">>" | ">>>" | "++" | "--" | "true" | "false" ;
+
 param_list
     = param , { "," , param } ;
 
 param
-    = type_ref , IDENT ;
+    = { attribute_app } , type_ref , IDENT ;
 
 (* ----------------------------------------------------------------------------
-   4. Type References
+   5. Type References
    ---------------------------------------------------------------------------- *)
 
 type_ref
-    = base_type_name , [ generic_args ] , { "[" , "]" } ;
+    = base_type_name , [ generic_args ] , { "[" , "]" } , { "*" } ;
 
 base_type_name
     = primitive_type | qualified_name ;
@@ -165,7 +212,7 @@ generic_args
     = "<" , type_ref , { "," , type_ref } , ">" ;
 
 (* ----------------------------------------------------------------------------
-   5. Statements & Blocks
+   6. Statements & Blocks
    ---------------------------------------------------------------------------- *)
 
 block
@@ -182,6 +229,8 @@ statement
     | continue_stmt
     | try_stmt
     | raise_stmt
+    | unsafe_stmt
+    | pin_stmt
     | expr_stmt ;
 
 pass_stmt
@@ -221,11 +270,17 @@ try_stmt
 raise_stmt
     = "raise" , expr , NEWLINE ;
 
+unsafe_stmt
+    = "unsafe" , ":" , block ;
+
+pin_stmt
+    = "pin" , "(" , var_decl_clause , ")" , ":" , block ;
+
 expr_stmt
     = expr , NEWLINE ;
 
 (* ----------------------------------------------------------------------------
-   6. Expressions & Operator Precedence
+   7. Expressions & Operator Precedence
    ---------------------------------------------------------------------------- *)
 
 expr
@@ -277,7 +332,7 @@ mul_expr
     = unary_expr , { ( "*" | "/" | "%" ) , unary_expr } ;
 
 unary_expr
-    = ( "+" | "-" | "!" | "~" | "++" | "--" ) , unary_expr
+    = ( "+" | "-" | "!" | "~" | "&" | "*" | "++" | "--" ) , unary_expr
     | type_op_expr ;
 
 type_op_expr
@@ -294,8 +349,10 @@ postfix_expr
 primary_expr
     = literal
     | "self"
+    | "base"
     | typeof_expr
     | new_expr
+    | stackalloc_expr
     | array_literal
     | IDENT , [ generic_args ]
     | "(" , expr , ")" ;
@@ -306,6 +363,9 @@ typeof_expr
 new_expr
     = "new" , base_type_name , [ generic_args ] ,
       ( ( "(" , [ arg_list ] , ")" ) | ( "[" , expr , "]" ) ) ;
+
+stackalloc_expr
+    = "stackalloc" , base_type_name , [ generic_args ] , "[" , expr , "]" ;
 
 array_literal
     = "[" , [ arg_list ] , "]" ;

@@ -1,6 +1,6 @@
-# Qumulus Formal Grammar (Phase 1)
+# Qumulus Formal Grammar (Phase 1.1)
 
-> **Status:** Phase 1 Specification — EBNF reference for the Phase 2 indentation-aware lexer and recursive-descent/parser implementation.
+> **Status:** Phase 1 Specification — EBNF reference for the Phase 2 indentation-aware lexer and parser implementation.
 
 The full machine-readable grammar is maintained in [language/grammar/qumulus.ebnf](../language/grammar/qumulus.ebnf).
 
@@ -32,19 +32,18 @@ import_decl
     = "import" , qualified_name , [ "as" , IDENT ] , NEWLINE ;
 
 top_level_decl
-    = nested_unit_decl
-    | type_decl
-    | valtype_decl
-    | enum_decl
-    | contract_decl
-    | exception_decl
-    | global_function_decl ;
-
-nested_unit_decl
-    = "unit" , IDENT , ":" , NEWLINE , INDENT , { import_decl } , { top_level_decl } , DEDENT ;
+    = { attribute_app } ,
+      ( nested_unit_decl
+      | type_decl
+      | valt_decl
+      | enum_decl
+      | contract_decl
+      | exception_decl
+      | attribute_decl
+      | global_function_decl ) ;
 ```
 
-### 2.1 Global Functions vs. Type Members
+### 2.1 `type` vs. `valt` vs. Global Functions
 
 ```ebnf
 global_function_decl
@@ -55,39 +54,18 @@ type_decl
     = { type_modifier } , "type" , IDENT , [ generic_params ] ,
       [ "inherits" , type_ref ] ,
       [ "implements" , type_ref_list ] ,
-      { where_clause } ,
-      ":" , NEWLINE , INDENT , { type_member } , DEDENT ;
+      ":" , NEWLINE , INDENT , { where_clause } , { type_member } , DEDENT ;
 
-valtype_decl
-    = [ visibility ] , "valtype" , IDENT , [ generic_params ] ,
+valt_decl
+    = [ visibility ] , "valt" , IDENT , [ generic_params ] ,
       [ "implements" , type_ref_list ] ,
-      { where_clause } ,
-      ":" , NEWLINE , INDENT , { valtype_member } , DEDENT ;
+      ":" , NEWLINE , INDENT , { where_clause } , { valt_member } , DEDENT ;
 ```
 
-Notice how `global_function_decl` enforces:
-1. No visibility prefix (`pub` / `priv` / `internal`) — global functions are always implicitly public.
+Notice how the grammar enforces:
+1. No visibility prefix (`pub` / `priv` / `internal`) on `global_function_decl` — global functions are always implicitly public.
 2. Void global functions use `action Name(...):`; value-returning global functions use `<Type> Name(...):`.
-3. `type_decl` and `valtype_decl` have distinct rules (`valtype_decl` has no `inherits`, no `abstract`/`static`, and no `destructor`).
+3. `type_decl` (class) and `valt_decl` (value type / `typeunit`) have distinct rules (`valt_decl` has no `inherits`, no `abstract`/`static`, and no `destructor`).
+4. `runtime` (Qucif `implemented`) and `extern` (Qucif `native`) members terminate their header with `NEWLINE` (bodyless).
 
-### 2.2 Blocks & Statements
-
-```ebnf
-block
-    = NEWLINE , INDENT , { statement } , DEDENT ;
-
-statement
-    = pass_stmt
-    | var_decl_stmt
-    | return_stmt
-    | if_stmt
-    | while_stmt
-    | for_stmt
-    | break_stmt
-    | continue_stmt
-    | try_stmt
-    | raise_stmt
-    | expr_stmt ;
-```
-
-For the complete production rules (properties, constructors, operators, expressions, operator precedence, generics, and type references), see [language/grammar/qumulus.ebnf](../language/grammar/qumulus.ebnf).
+For the complete production rules (attributes, properties, constructors, operators, conversions, unsafe/pin/stackalloc, expressions, and operator precedence), see [language/grammar/qumulus.ebnf](../language/grammar/qumulus.ebnf).

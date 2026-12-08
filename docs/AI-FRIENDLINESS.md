@@ -6,8 +6,8 @@
 
 Qumulus is designed to be straightforward for both human developers and AI coding assistants:
 - Clean indentation-driven block structure without noisy boilerplate.
-- Concise declarations (`unit`, `type`, `valtype`, `pub action`, `:=`, static global functions).
-- Explicit distinction between reference types (`type`), value types (`valtype`), and static global functions.
+- Concise declarations (`unit`, `type`, `valt`, `pub action`, `:=`, static global functions).
+- Explicit distinction between reference types (`type`), value types (`valt`), and static global functions.
 - Clear, structured diagnostics from the public frontend and Binder.
 
 ## 2. Planned Evaluation Methodology (Phase 6)

@@ -2,4 +2,4 @@ unit Main
 
 action Main():
     message := "Hello, Qumulus!"
-    print(message)
+    PrintLine(message)

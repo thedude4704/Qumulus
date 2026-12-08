@@ -26,8 +26,10 @@ jobs:
           test -f docs/ARCHITECTURE.md
           test -f docs/COMPILER-INTEGRATION.md
           test -f docs/COMPATIBILITY.md
+          test -f docs/STANDARD-LIBRARY.md
           test -f docs/DEPLOYMENT.md
           test -f language/grammar/qumulus.ebnf
+          test -f standard/Qumulus.Standard/Core.qm
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

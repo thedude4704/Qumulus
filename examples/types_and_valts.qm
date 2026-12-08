@@ -1,0 +1,52 @@
+unit Main
+
+pub valt Point:
+    pub float x = 0.0f
+    pub float y = 0.0f
+
+    pub constructor(float x, float y):
+        self.x = x
+        self.y = y
+
+    pub float DistanceSquared():
+        return (self.x * self.x) + (self.y * self.y)
+
+    pub static Point operator +(Point a, Point b):
+        return Point(a.x + b.x, a.y + b.y)
+
+pub abstract type Shape:
+    pub string label
+
+    pub constructor(string label):
+        self.label = label
+
+    pub virtual action Describe():
+        PrintLine(self.label)
+
+    pub abstract float Area()
+
+pub type Circle inherits Shape:
+    pub float radius
+
+    pub constructor(string label, float radius):
+        base(label)
+        self.radius = radius
+
+    pub override action Describe():
+        base.Describe()
+        PrintLine(self.radius)
+
+    pub override float Area():
+        return 3.14159f * self.radius * self.radius
+
+action Main():
+    p1 := Point(3.0f, 4.0f)
+    p2 := p1
+    p2.x = 10.0f
+
+    # p1 remains (3.0, 4.0) because valt has copy-by-value semantics
+    PrintLine(p1.DistanceSquared())
+
+    circle := Circle("UnitCircle", 2.0f)
+    circle.Describe()
+    PrintLine(circle.Area())

@@ -1,0 +1,71 @@
+unit Qumulus.Standard.Core
+
+pub type Object:
+    pub runtime constructor()
+    runtime destructor()
+    pub virtual runtime string ToString()
+
+pub type ValueType inherits Object:
+    pass
+
+pub type Attribute inherits Object:
+    pass
+
+pub enum SymbolKind : int:
+    Type = 1
+    Valt = 2
+    Enum = 4
+    Attribute = 8
+    Field = 16
+    Property = 32
+    Method = 64
+    Constructor = 128
+    Destructor = 256
+    Operator = 512
+    ConversionOperator = 1024
+    Parameter = 2048
+    EnumMember = 4096
+
+pub enum Modifier : int:
+    Public = 1
+    Private = 2
+    Internal = 4
+    Static = 8
+    Abstract = 16
+    Const = 32
+    Extern = 64
+    Runtime = 128
+    Virtual = 256
+    Override = 512
+
+#CanBeUsedOn(SymbolKind.Attribute)
+pub attribute CanBeUsedOnAttribute(SymbolKind symbolKind)
+
+#CanBeUsedOn(SymbolKind.Attribute)
+pub attribute RequiresModifierAttribute(Modifier modifier)
+
+pub type Exception inherits Object:
+    priv string _message
+
+    pub runtime string GetMessage()
+    pub runtime action SetMessage(string message)
+    pub runtime string GetStackTrace()
+    pub runtime string GetStackTraceText()
+    pub runtime string GetFullTypeName()
+    pub runtime bool IsValid()
+
+    pub prop string Message:
+        get:
+            return self._message
+        set(string value):
+            self._message = value
+
+    pub prop string StackTrace:
+        get:
+            return self.GetStackTraceText()
+
+pub type SystemException inherits Exception:
+    pass
+
+pub type NullReferenceException inherits SystemException:
+    pass

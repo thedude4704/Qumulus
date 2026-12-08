@@ -1,10 +1,10 @@
-# Compiler Integration Discovery & Boundary Specification
+# Compiler Integration & Private `.sslang` Boundary
 
-> **Status:** Phase 0 (Discovery Only) — Documents publicly safe findings from inspecting the private compilation environment. **No adapter has been implemented.**
+> **Status:** Phase 1 Updated — Incorporates `Qumulus.Standard`, `runtime`/`extern` bindings, inheritance lowering requirements, and the private `.sslang` project integration boundary. **No adapter code is implemented yet (Phase 4).**
 
 ## 1. Objective
 
-Qumulus compiles to native code through an existing proprietary compilation ecosystem (QLR, QIC, LLVM backend, and Quartzen runtime) without reimplementing those systems or exposing their internals in this public repository.
+Qumulus compiles to native code through an existing proprietary compilation ecosystem (`.sslang` project workspaces, QLR, QIC, LLVM backend, and Quartzen runtime) without reimplementing those systems or exposing their proprietary specifications in this public repository.
 
 ## 2. Environment & Compiler Discovery Summary
 
@@ -19,48 +19,52 @@ Qumulus compiles to native code through an existing proprietary compilation ecos
 
 ### 2.2 Discovered CLI Capabilities
 
-Inspection of the private CLI driver indicates two primary commands:
-
 1. **`compile`**:
-   - Compiles a `.sslang` project manifest.
-   - Supports flags including `--bytec`, `--mode <dynamic|static>`, `--out <dir>`, `--target <name>`, `--target-os <os>`, `--target-architecture <arch>`, `--configuration <Debug|Release>`, `--output-type <Application|Executable|Library>`, `--entry <method>`, `--name <name>`, and `--dependency-metadata <path>`.
+   - Compiles a proprietary `.sslang` project manifest.
+   - Supports `--bytec`, `--mode <dynamic|static>`, `--out <dir>`, `--target <name>`, `--target-os <os>`, `--target-architecture <arch>`, `--configuration <Debug|Release>`, `--output-type <Application|Executable|Library>`, `--entry <method>`, `--name <name>`, and `--dependency-metadata <path>`.
 2. **`aotcompile`**:
-   - Lowers a compiled QIC `.library` artifact into native output.
-   - Supports `--out <exec|lib|slib> [path]`, `--mode <static|dynamic>`, `--target-os`, `--target-architecture`, `--configuration`, `--entry`, and `--name`.
+   - Lowers a compiled QIC `.library` artifact into native output (`--out <exec|lib|slib> [path]`).
 
 ### 2.3 Required Toolchain & Runtime Dependencies (Private Host)
 
-To execute native compilation on the private compiler host, the environment requires:
-- **LLVM 17** (bundled for internal IR construction and optimization passes)
-- **Clang** (used for lowering emitted LLVM IR to native object files)
+- **LLVM 17** (internal IR construction and optimization passes)
+- **Clang** (lowering emitted LLVM IR to native object files)
 - **C++ Compiler & Linker** (e.g., MinGW-w64 `g++` / `ar` on Windows)
-- **Quartzen Runtime & GC Libraries** (linked into compiled executables/libraries, dynamically or statically depending on `--mode`)
-- **Java 8+ & ANTLR 4.13.2** (required only when building the proprietary frontend from source)
+- **Quartzen Runtime & GC Libraries** (dynamic or static linkage)
 
-### 2.4 Target Configuration & Supported Environments
+## 3. Private `.sslang` Project Integration Boundary
 
-- **Primary active host/target:** Windows (`x86_64-w64-windows-gnu` via MinGW/Clang + Ninja).
-- **Configured build presets:** Windows desktop (static & dynamic runtime modes) and Android emulator (`x86_64`, NDK).
-- **Planned extensibility:** The CLI architecture targets Windows initially with planned Linux and macOS support.
+The `.sslang` project format is **proprietary** and must **never** be documented in detail, parsed, or distributed inside the public Qumulus repository.
 
-## 3. Integration Options for Phase 4
+Integration works strictly across the Phase 4 private adapter boundary:
 
-Two architectural options exist for connecting the public Qumulus frontend/Binder to the private compiler (to be decided and implemented in **Phase 4**):
+1. **Public Input (`compiler/adapter`):**
+   - Accepts a public Qumulus compilation request: bound `.qm` units, entry point (`Main`), output name, output kind (`Executable` / `Library`), build mode (`Dynamic` / `Static`), configuration (`Debug` / `Release`), and target OS/architecture.
+2. **Private `.sslang` Workspace Synthesis (Closed Source):**
+   - The private adapter (hosted outside this public repository) maps the public compilation request into an ephemeral or workspace-managed `.sslang` project on the private compiler host, attaching the proprietary runtime library reference and resolving `Qumulus.Standard` `runtime` symbols to Quartzen runtime metadata.
+3. **Compilation & Native Output:**
+   - The private adapter invokes the proprietary compiler pipeline (either via the internal C++ QLR/Compiler API or `Qucif.CLI compile` on the private `.sslang` workspace) to emit native executables or libraries.
+4. **Isolation Guarantee:**
+   - Generated `.sslang` manifests, intermediate source/IR files, QIC `.library` binaries, and internal compiler paths remain inside the private build directory (already excluded by `.gitignore`) and are never exposed in public responses or git commits.
 
-1. **Option A — Private C++ Adapter Linking Internal Compiler APIs (Recommended for Performance & Clean Separation):**
-   - A private adapter binary/service accepts a boundary-safe Qumulus IR/AST payload from the public frontend and directly constructs internal compiler structures (QLR/QIC) before invoking LLVM lowering and linking.
-   - Avoids source-level text transpile fragility and keeps Qumulus diagnostics cleanly mapped.
-2. **Option B — CLI Subprocess Invocation (`Qucif.CLI`):**
-   - The private adapter invokes `Qucif.CLI` as a subprocess in an isolated workspace.
-   - Requires either emitting a compatible intermediate project/artifact or adding a dedicated input flag to the private CLI.
+## 4. Lowering Requirements for Phase 4
 
-## 4. Missing Integration Requirements & Open Gaps
+To support full Qumulus 1.0 compilation, the Phase 4 private adapter must map:
 
-The following gaps were identified during Phase 0 discovery and must be resolved before Phase 4 implementation:
+| Qumulus Construct | Private Lowering Responsibility |
+|---|---|
+| Global functions (`action Main()`, `int Add(...)`) | Lower unit-level global functions into static methods on a synthetic unit container or top-level module scope. |
+| `type` & single inheritance (`inherits Base`, `base(...)`, `virtual`/`override`, `abstract`, `static`) | Map directly to class inheritance, base constructor chaining, dynamic dispatch, and abstract/static modifiers. |
+| `valt` | Map to value-type (`typeunit`) representation with copy semantics. |
+| `Qumulus.Standard` `runtime` declarations | Bind `Core`, `IO`, `Reflection`, and `Memory` `runtime` declarations to Quartzen runtime implementations. |
+| `extern` & `#SymbolImport` | Lower to link-time native symbols / external C-ABI declarations. |
+| `operator`, `implicit`/`explicit` conversions, `as`/`is` | Lower to operator overloads, user-defined conversions, and checked casts. |
+| `unsafe`, `stackalloc`, `pin` | Lower to unsafe scopes, stack allocation, and GC pinning. |
+| Diagnostics | Map internal compiler/linker errors back to `QMxxxx` codes and original `.qm` UTF-8 spans without leaking private internals. |
 
-1. **No Direct Qumulus Input Format:** Neither `Qucif.CLI` nor the private compiler currently accepts Qumulus source files, Qumulus AST JSON, or a public Qumulus IR format.
-2. **Undefined Public-to-Private Interchange Contract:** The schema passed from the public Qumulus Binder (`language/binder`) to `compiler/adapter` does not yet exist.
-3. **Diagnostic Mapping Specification:** Private compiler errors reference internal constructs and byte spans; a mapping layer is required to translate failures back into Qumulus source locations without leaking internal error details.
-4. **Runtime Entry-Point & `print` / Stdlib Bridge:** Standard library primitives (such as `print(...)` and basic I/O) need an explicit mapping to Quartzen runtime services.
-5. **Hosted Compilation Service Protocol:** For the online Playground (Phase 5/7), an authenticated, sandboxed HTTP/gRPC compilation endpoint with resource limits and timeouts must be specified.
-6. **Non-Windows Host Validation:** Linux container deployment of the private compiler service has not yet been verified against the Windows MinGW build configuration.
+## 5. Missing Integration Requirements (Open for Phase 4)
+
+1. **Public Adapter Interchange Schema (`compiler/adapter`):** To be finalized once the Phase 2–3 AST and Binder models are implemented.
+2. **`Qumulus.Standard` Symbol Table Mapping:** Exact mapping table from `Qumulus.Standard.*` `runtime` signatures to private runtime symbols (maintained strictly in the private adapter).
+3. **Diagnostic Span Translation:** Source-map protocol from backend artifacts back to `.qm` line/column spans.
+4. **Sandboxed Remote Service Protocol (Phase 5/7):** Authenticated HTTP/RPC schema between the public Playground backend and the private compiler host.

@@ -9,4 +9,4 @@ int Multiply(int a, int b):
 action Main():
     sum := Add(10, 20)
     product := Multiply(sum, 2)
-    print(product)
+    PrintLine(product)
