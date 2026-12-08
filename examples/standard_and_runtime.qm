@@ -3,12 +3,12 @@ unit Main
 import Qumulus.Standard.Memory
 import Qumulus.Standard.Interop
 
-#CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
-pub attribute DocTagAttribute(string tag)
+@CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
+pub attr DocTagAttribute(string tag)
 
-#DocTag("native-interop")
+@DocTag("native-interop")
 pub static type LowLevelHost:
-    #SymbolImport(LibraryKind.SystemLibraries, "c", "puts")
+    @SymbolImport(LibraryKind.SystemLibraries, "c", "puts")
     pub extern static int NativePuts(string text)
 
 unsafe action InspectStack():

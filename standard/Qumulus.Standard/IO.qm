@@ -1,16 +1,26 @@
 unit Qumulus.Standard.IO
 
 pub static type Console:
+    @Implemented("Qumulus.Standard.IO.Console.Write(object)")
     pub runtime static action Write(object value)
+    @Implemented("Qumulus.Standard.IO.Console.Write(int)")
     pub runtime static action Write(int value)
+    @Implemented("Qumulus.Standard.IO.Console.Write(float)")
     pub runtime static action Write(float value)
+    @Implemented("Qumulus.Standard.IO.Console.Write(bool)")
     pub runtime static action Write(bool value)
+    @Implemented("Qumulus.Standard.IO.Console.Write(string)")
     pub runtime static action Write(string value)
 
+    @Implemented("Qumulus.Standard.IO.Console.WriteLine(object)")
     pub runtime static action WriteLine(object value)
+    @Implemented("Qumulus.Standard.IO.Console.WriteLine(int)")
     pub runtime static action WriteLine(int value)
+    @Implemented("Qumulus.Standard.IO.Console.WriteLine(float)")
     pub runtime static action WriteLine(float value)
+    @Implemented("Qumulus.Standard.IO.Console.WriteLine(bool)")
     pub runtime static action WriteLine(bool value)
+    @Implemented("Qumulus.Standard.IO.Console.WriteLine(string)")
     pub runtime static action WriteLine(string value)
 
 action Print(string value):

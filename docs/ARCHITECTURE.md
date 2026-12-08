@@ -1,6 +1,6 @@
 # Qumulus Architecture
 
-> **Status:** Phase 1 Specification Complete — Architectural, project-manifest, and compilation boundaries defined. Implementation begins in Phases 2–4.
+> **Status:** Phase 2 Public Frontend Complete — Architectural, project-manifest, and compilation boundaries are defined. Binding, semantics, and compiler integration remain future phases.
 
 ## 1. Architectural Overview
 
@@ -43,10 +43,11 @@ Qumulus separates its **open-source frontend, standard library declarations, and
 ## 2. Public Components (This Repository)
 
 1. **Grammar & Lexer/Parser (`language/grammar`, `language/lexer`, `language/parser`):**
-   - Indentation-aware tokenization and parsing of `.qm` source code.
-   - Produces a clean Qumulus AST with accurate source spans.
-2. **AST (`language/ast`):**
-   - Distinct representations for compilation units (`unit`), reference types (`type`), value types (`valt`), enums (`enum`), contracts (`contract`), exceptions (`exception`), attributes (`attribute`), global functions, instance actions/methods, operators, and `runtime`/`extern` declarations.
+   - The ANTLR `.g4` grammars generate the C++ lexer and parser during CMake builds; a C++ token-source adapter adds indentation tokens.
+   - Produces a Qumulus syntax tree with UTF-8 byte-based source spans and mapped syntax diagnostics.
+2. **Syntax Tree (`language/ast`):**
+   - The Phase 2 syntax tree retains grammar-node distinctions for compilation units, `type`, `valt`, enums, contracts, exceptions, attributes, global functions, methods, operators, statements, and expressions.
+   - Phase 3 binding will add resolved symbols and typed semantic structures without exposing ANTLR types through the public API.
 3. **Binder & Semantic Analysis (`language/binder`, `language/semantic`, `language/diagnostics`):**
    - Symbol tables, unit/type/function scopes, visibility checks (`pub` / `priv` / `internal`), inheritance validation (cycle checks, `base(...)` constructor chaining, `virtual`/`override`/`abstract` checks), `valt` non-inheritance enforcement, `Qumulus.Standard` prelude resolution, and strict separation between static global functions (no `self`) and instance actions.
    - Emits `QMxxxx` diagnostics without exposing internal compiler symbols.

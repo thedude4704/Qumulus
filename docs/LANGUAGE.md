@@ -1,6 +1,6 @@
 # Qumulus Language Specification (Phase 1.1)
 
-> **Status:** Phase 1 Specification Complete (includes full Qucif feature parity, `valt`, `runtime` / `extern` equivalents, inheritance rules, and `Qumulus.Standard`). Lexer/Parser/Binder implementation begins in Phases 2–3.  
+> **Status:** Phase 1 language specification; the Phase 2 C++ lexer/parser is generated from the ANTLR grammars. Binding and semantic analysis remain Phase 3 work.
 > **File Extension:** `.qm` (UTF-8 encoded source text).
 
 ---
@@ -29,7 +29,7 @@
 - Identifiers match `[A-Za-z_][A-Za-z0-9_]*`.
 - **Naming convention:** Primitive types are lowercase keywords (`int`, `float`, `bool`, `string`, etc.). User-defined type names (`Bar`, `Point`), enum names/members, contracts, exceptions, attributes, global functions, and methods/actions use **PascalCase** (`Main`, `Add`, `Foo`, `DistanceSquared`); local variables, parameters, and private/instance fields typically use camelCase or lowercase (`x`, `name`, `value`).
 - Reserved keywords:
-  `unit`, `import`, `as`, `type`, `valt`, `enum`, `contract`, `exception`, `attribute`, `inherits`, `implements`, `where`, `pub`, `priv`, `internal`, `static`, `abstract`, `virtual`, `override`, `runtime`, `extern`, `unsafe`, `action`, `constructor`, `destructor`, `prop`, `get`, `set`, `operator`, `implicit`, `explicit`, `const`, `return`, `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `try`, `catch`, `finally`, `raise`, `pin`, `stackalloc`, `pass`, `self`, `base`, `null`, `true`, `false`, `is`, `new`, `typeof`.
+  `unit`, `import`, `as`, `type`, `valt`, `enum`, `hasbase`, `contract`, `exception`, `attr`, `inherits`, `implements`, `where`, `pub`, `priv`, `internal`, `static`, `abstract`, `virtual`, `override`, `runtime`, `extern`, `unsafe`, `action`, `constructor`, `destructor`, `prop`, `get`, `set`, `operator`, `implicit`, `explicit`, `const`, `return`, `if`, `elif`, `else`, `while`, `for`, `in`, `break`, `continue`, `try`, `catch`, `finally`, `raise`, `pin`, `stackalloc`, `pass`, `self`, `base`, `null`, `true`, `false`, `is`, `new`, `typeof`.
 
 ### 1.6 Literals
 - **Integer literals:** decimal (`42`, `1_000`), hex (`0xFF`), binary (`0b1010`), optional type suffix (`L`, `U`, `UL`).
@@ -150,7 +150,7 @@ pub enum Color:
     Blue
 ```
 
-- Optional underlying integral type: `pub enum ByteMask : byte:`.
+- Optional underlying integral type: `pub enum ByteMask hasbase byte:`.
 
 ### 3.4 Contracts (`contract`)
 `contract` declares an interface signature contract without method bodies:
@@ -172,13 +172,13 @@ pub exception InvalidInputException:
         self.reason = reason
 ```
 
-### 3.6 Attributes (`attribute` & `#Attr(...)`)
-`attribute` declares custom metadata attached to declarations with `#Name(...)` (implicitly inheriting `Qumulus.Standard.Attribute`):
+### 3.6 Attributes (`attr` & `@Attr(...)`)
+`attr` declares custom metadata attached to declarations with `@Name(...)` (implicitly inheriting `Qumulus.Standard.Attribute`):
 
 ```text
-#CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
-#RequiresModifier(Modifier.Public | Modifier.Static)
-pub attribute UsageAttribute(string name)
+@CanBeUsedOn(SymbolKind.Type | SymbolKind.Method)
+@RequiresModifier(Modifier.Public | Modifier.Static)
+pub attr UsageAttribute(string name)
 ```
 
 ---
@@ -221,9 +221,9 @@ Qumulus provides clean equivalents for Qucif's `implemented` and `native` modifi
   pub runtime string ToString()
   pub runtime static action LogLine(string value)
   ```
-- **`extern`** *(equivalent to Qucif `native`)*: Declares a bodyless C-ABI symbol resolved at link time or via `#SymbolImport`:
+- **`extern`** *(equivalent to Qucif `native`)*: Declares a bodyless C-ABI symbol resolved at link time or via `@SymbolImport`:
   ```text
-  #SymbolImport(LibraryKind.SystemLibraries, "libc", "puts")
+  @SymbolImport(LibraryKind.SystemLibraries, "libc", "puts")
   pub extern static int Puts(string text)
   ```
 - A `runtime` or `extern` member must **not** supply an indented body (`QM4019`).
@@ -263,7 +263,7 @@ pub static implicit operator double(Vector2 v):
   ```
 
 ### 4.7 Parameters & Return Statements
-- Parameters are comma-separated `[#Attr] Type name` pairs: `(int a, string label)`.
+- Parameters are comma-separated `[@Attr] Type name` pairs: `(int a, string label)`.
 - `return expr` returns a value from a value-returning function/method and is required on all reachable paths.
 - `return` (without an expression) exits early from an `action`, `constructor`, or `destructor`. Returning a value from an `action` is an error (`QM4008`).
 
@@ -274,7 +274,7 @@ pub static implicit operator double(Vector2 v):
 | Construct | Explicit Modifiers | Default when Omitted |
 |---|---|---|
 | Global function (`action` / `<Type> Name`) | *(implicitly `pub`)* | `pub` |
-| Top-level `type`, `valt`, `enum`, `contract`, `exception`, `attribute` | `pub`, `priv`, `internal` | `internal` |
+| Top-level `type`, `valt`, `enum`, `contract`, `exception`, `attr` | `pub`, `priv`, `internal` | `internal` |
 | Nested types & type members (fields, props, constructors, actions, methods) | `pub`, `priv`, `internal` | `priv` |
 
 - At most one visibility modifier may appear on a declaration; duplicates or conflicts emit `QM3004`.
@@ -400,13 +400,24 @@ Every syntax, binding, and semantic error uses a stable Qumulus diagnostic descr
 |---|---|---|
 | `QM1000–QM1999` | Lexical & Indentation | `QM1001` Invalid character, `QM1002` Tab in indentation, `QM1003` Inconsistent dedent, `QM1004` Unterminated string |
 | `QM2000–QM2999` | Parser / Syntax | `QM2001` Unexpected token, `QM2002` Missing `:` before block, `QM2003` Expected indented block, `QM2004` Missing `unit` declaration |
-| `QM3000–QM3999` | Binder & Scope | `QM3001` Duplicate declaration, `QM3002` Unresolved symbol/type, `QM3003` Circular inheritance, `QM3004` Conflicting visibility modifiers, `QM3005` Inaccessible member, `QM3010` Visibility modifier on global function, `QM3011` `self`/`base` used outside instance context |
-| `QM4000–QM4999` | Type & Semantic | `QM4001` Type mismatch, `QM4002` Missing return value, `QM4005` `valt` cannot inherit, `QM4008` `action` cannot return a value, `QM4012` Reassignment to `const`, `QM4015` Missing base constructor call, `QM4016` Invalid `override` signature, `QM4017` Cannot instantiate `abstract` type, `QM4018` Cannot instantiate `static` type, `QM4019` `runtime`/`extern` member cannot have a body, `QM4020` Pointer/`pin` outside `unsafe` |
-| `QM5000–QM5999` | Adapter / Boundary | `QM5001` Unsupported feature at backend boundary |
+| `QM3000–QM3999` | Binder & Scope | `QM3000` Unsupported language version, `QM3001` Duplicate declaration, `QM3002` Unresolved symbol/type, `QM3003` Circular inheritance, `QM3004` Conflicting visibility modifiers, `QM3006` Duplicate import, `QM3007` Unresolved imported unit, `QM3011` Invalid `self`/`base` or static-context access, `QM3012` Invalid implementation attribute, `QM3013` Missing/misapplied `ImplementedAttribute`, `QM3014` Duplicate runtime identifier, `QM3015` Conflicting runtime and external modifiers |
+| `QM4000–QM4999` | Type & Semantic | `QM4002` Missing return value, `QM4003` `break`/`continue` outside a loop, `QM4005` `valt` cannot inherit, `QM4008` `action` cannot return a value, `QM4016` Invalid `override` signature, `QM4018` Invalid static-type member, `QM4019` `runtime`/`extern` member cannot have a body |
+| `QM5000–QM5999` | Adapter / Boundary | `QM5002` Empty compilation request |
 
 Each diagnostic carries:
 - `code`: stable `QMxxxx` identifier
 - `severity`: `Error` | `Warning` | `Info`
 - `span`: `{ file, startLine, startColumn, endLine, endColumn, startOffset, endOffset }` (1-based line/column for presentation, UTF-8 byte offsets internally)
 - `message`: user-facing Qumulus explanation (never exposing internal QLR/QIC/Qucif symbols or proprietary `.sslang` internals)
-- `relatedLocations`: optional secondary spans (e.g., prior declaration site)
+
+The current public diagnostic API carries a single primary source span. Codes
+reserved by this specification are not considered implemented until emitted
+and covered by tests.
+
+## 11. Language Version and Feature Registry
+
+The compiler API defaults to Qumulus `1.0`. The public registry currently
+accepts only `1.0`; unsupported or malformed version strings produce `QM3000`.
+Each `LanguageFeatureDescriptor` records the feature name and the first version
+that supports it. All features specified for Qumulus 1.0 are registered as
+introduced in version `1.0`.

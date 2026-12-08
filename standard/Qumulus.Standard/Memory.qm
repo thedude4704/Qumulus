@@ -1,9 +1,15 @@
 unit Qumulus.Standard.Memory
 
 pub abstract type NativeMemory:
+    @Implemented("Qumulus.Standard.Memory.NativeMemory.Alloc(ulong)")
     pub runtime static ulong Alloc(ulong size)
+    @Implemented("Qumulus.Standard.Memory.NativeMemory.AllocZeroed(ulong,ulong)")
     pub runtime static ulong AllocZeroed(ulong count, ulong elementSize)
+    @Implemented("Qumulus.Standard.Memory.NativeMemory.Realloc(ulong,ulong)")
     pub runtime static ulong Realloc(ulong memory, ulong newSize)
+    @Implemented("Qumulus.Standard.Memory.NativeMemory.Free(ulong)")
     pub runtime static action Free(ulong memory)
+    @Implemented("Qumulus.Standard.Memory.NativeMemory.Copy(ulong,ulong,ulong)")
     pub runtime static ulong Copy(ulong destination, ulong source, ulong size)
+    @Implemented("Qumulus.Standard.Memory.NativeMemory.Clear(ulong,ulong)")
     pub runtime static ulong Clear(ulong destination, ulong size)

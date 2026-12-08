@@ -1,3 +1,5 @@
 # Qumulus Parser
 
-> **Phase 0 Placeholder:** Parser implementation is scheduled for **Phase 2** after Phase 1 grammar approval.
+The parser rules are defined in [QumulusParser.g4](../grammar/QumulusParser.g4), using the token vocabulary from `QumulusLexer.g4`. CMake generates the C++ parser and visitor interfaces from both grammars.
+
+The frontend exposes a grammar-shaped syntax tree with source spans and maps ANTLR syntax errors to the public `QM2xxx` diagnostic range. Binding and semantic analysis remain Phase 3 work.

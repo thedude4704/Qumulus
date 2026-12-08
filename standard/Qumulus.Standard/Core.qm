@@ -1,8 +1,11 @@
 unit Qumulus.Standard.Core
 
 pub type Object:
+    @Implemented("Qumulus.Standard.Core.Object.constructor()")
     pub runtime constructor()
+    @Implemented("Qumulus.Standard.Core.Object.destructor()")
     runtime destructor()
+    @Implemented("Qumulus.Standard.Core.Object.ToString()")
     pub virtual runtime string ToString()
 
 pub type ValueType inherits Object:
@@ -11,7 +14,7 @@ pub type ValueType inherits Object:
 pub type Attribute inherits Object:
     pass
 
-pub enum SymbolKind : int:
+pub enum SymbolKind hasbase int:
     Type = 1
     Valt = 2
     Enum = 4
@@ -26,7 +29,7 @@ pub enum SymbolKind : int:
     Parameter = 2048
     EnumMember = 4096
 
-pub enum Modifier : int:
+pub enum Modifier hasbase int:
     Public = 1
     Private = 2
     Internal = 4
@@ -38,20 +41,29 @@ pub enum Modifier : int:
     Virtual = 256
     Override = 512
 
-#CanBeUsedOn(SymbolKind.Attribute)
-pub attribute CanBeUsedOnAttribute(SymbolKind symbolKind)
+@CanBeUsedOn(SymbolKind.Attribute)
+pub attr CanBeUsedOnAttribute(SymbolKind symbolKind)
 
-#CanBeUsedOn(SymbolKind.Attribute)
-pub attribute RequiresModifierAttribute(Modifier modifier)
+@CanBeUsedOn(SymbolKind.Attribute)
+pub attr RequiresModifierAttribute(Modifier modifier)
+
+@CanBeUsedOn(SymbolKind.Method | SymbolKind.Constructor | SymbolKind.Destructor | SymbolKind.Property | SymbolKind.Operator | SymbolKind.ConversionOperator)
+pub attr ImplementedAttribute(string fullMethodName)
 
 pub type Exception inherits Object:
     priv string _message
 
+    @Implemented("Qumulus.Standard.Core.Exception.GetMessage()")
     pub runtime string GetMessage()
+    @Implemented("Qumulus.Standard.Core.Exception.SetMessage(string)")
     pub runtime action SetMessage(string message)
+    @Implemented("Qumulus.Standard.Core.Exception.GetStackTrace()")
     pub runtime string GetStackTrace()
+    @Implemented("Qumulus.Standard.Core.Exception.GetStackTraceText()")
     pub runtime string GetStackTraceText()
+    @Implemented("Qumulus.Standard.Core.Exception.GetFullTypeName()")
     pub runtime string GetFullTypeName()
+    @Implemented("Qumulus.Standard.Core.Exception.IsValid()")
     pub runtime bool IsValid()
 
     pub prop string Message:

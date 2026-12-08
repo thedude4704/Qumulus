@@ -1,9 +1,7 @@
 # Qumulus Grammar
 
-> **Status:** Phase 1 Specification Complete.
+- [QumulusLexer.g4](QumulusLexer.g4) and [QumulusParser.g4](QumulusParser.g4) are the ANTLR source grammars used to generate the C++ lexer and parser.
+- [qumulus.ebnf](qumulus.ebnf) remains the readable language-design reference.
+- [docs/GRAMMAR.md](../../docs/GRAMMAR.md) and [docs/LANGUAGE.md](../../docs/LANGUAGE.md) describe the public syntax.
 
-- Formal EBNF grammar: [qumulus.ebnf](qumulus.ebnf)
-- Prose grammar specification: [docs/GRAMMAR.md](../../docs/GRAMMAR.md)
-- Language specification: [docs/LANGUAGE.md](../../docs/LANGUAGE.md)
-
-Lexer and parser implementation will begin in **Phase 2**.
+The root CMake project generates ANTLR C++ sources under the build directory; generated files are not maintained by hand or committed.

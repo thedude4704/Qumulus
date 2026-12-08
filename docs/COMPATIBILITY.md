@@ -1,6 +1,6 @@
-# Qumulus Feature Compatibility Matrix (Phase 1.1)
+# Qumulus Feature Compatibility Matrix (Phase 3 / Phase 4)
 
-> **Status:** Phase 1 Approved Specification Matrix — Maps Qumulus 1.0 language features to Qucif equivalents and records implementation targets across Phases 2–5.
+> **Status:** The Phase 3 binder API and public Phase 4 backend contract are implemented. Binder coverage is still being expanded, and actual private backend lowering/native compilation is not yet verified.
 
 ---
 
@@ -22,14 +22,14 @@
 | Static type member | `pub static action Create():` | `public invariant action Create()` | Phase 2–3 | Phase 4 | No `self` |
 | Virtual / Override | `virtual` / `override` | `renewable` / `overlapped` | Phase 2–3 | Phase 4 | Dynamic dispatch + signature check |
 | Runtime-backed member | `pub runtime string ToString()` | `public implemented string ToString()` | Phase 2–3 | Phase 4 | Bodyless; bound to runtime metadata |
-| Native C-ABI member | `pub extern static int Puts(...)` | `public native static int Puts(...)` | Phase 2–3 | Phase 4 | Bodyless; link-time / `#SymbolImport` |
+| Native C-ABI member | `pub extern static int Puts(...)` | `public native static int Puts(...)` | Phase 2–3 | Phase 4 | Bodyless; link-time / `@SymbolImport` |
 | Constructors / Destructors | `constructor(...)` / `destructor()` | `constructor(...)` / `destructor()` | Phase 2–3 | Phase 4 | `destructor()` restricted to `type` |
 | Fields & Constants | `pub int x = 0`, `const int k = 1` | `public int: x = 0;`, `const` | Phase 2–3 | Phase 4 | `const` fields initialized inline or in every constructor |
 | Properties | `prop int Value:` (`get` / `set`) | `property int Value` (`recieve` / `set`) | Phase 2–3 | Phase 4 | Auto-accessors and explicit bodies |
-| Enumerations | `enum Color:` | `facet Color` | Phase 2–3 | Phase 4 | Optional underlying integral type |
+| Enumerations | `enum Color:` / `enum Color hasbase int:` | `facet Color` / `facet Color : int` | Phase 2–3 | Phase 4 | Optional underlying integral type via `hasbase` |
 | Contracts | `contract Printable:` | Interface contract | Phase 2–3 | Phase 4 | Implemented via `implements` |
 | Exceptions | `exception Err:`, `try`/`catch`/`finally`, `raise` | `exception`, `try`/`handle`/`cleanup`, `raise` | Phase 2–3 | Phase 4 | Runtime exception model integration |
-| Attributes | `attribute Foo(string s)`, `#Foo("x")` | `attribute Foo(string s)`, `#Foo("x")` | Phase 2–3 | Phase 4 | `#CanBeUsedOn`, `#RequiresModifier`, `#SymbolImport` |
+| Attributes | `attr Foo(string s)`, `@Foo("x")` | `attribute Foo(string s)`, `#Foo("x")` | Phase 2–3 | Phase 4 | `@CanBeUsedOn`, `@RequiresModifier`, `@SymbolImport` |
 | Operators & Conversions | `operator +`, `implicit`/`explicit operator` | `operator +`, `implicit`/`explicit operator` | Phase 2–3 | Phase 4 | Checked by arity and containing-type rules |
 
 ---

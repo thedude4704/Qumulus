@@ -29,7 +29,21 @@ jobs:
           test -f docs/STANDARD-LIBRARY.md
           test -f docs/DEPLOYMENT.md
           test -f language/grammar/qumulus.ebnf
+          test -f language/grammar/QumulusLexer.g4
+          test -f language/grammar/QumulusParser.g4
           test -f standard/Qumulus.Standard/Core.qm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build and test C++ frontend
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
