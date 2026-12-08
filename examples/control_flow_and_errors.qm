@@ -1,0 +1,44 @@
+unit Main
+
+pub enum Grade:
+    Fail = 0
+    Pass = 1
+    Distinction = 2
+
+pub contract Reportable:
+    string Summary()
+
+pub exception NegativeValueError:
+    pub int value
+
+    pub constructor(int value):
+        self.value = value
+
+pub type ScoreReport implements Reportable:
+    pub int score
+    pub Grade grade
+
+    pub constructor(int score):
+        if score < 0:
+            raise NegativeValueError(score)
+        self.score = score
+        if score >= 85:
+            self.grade = Grade.Distinction
+        elif score >= 50:
+            self.grade = Grade.Pass
+        else:
+            self.grade = Grade.Fail
+
+    pub string Summary():
+        return "Score recorded"
+
+action Main():
+    scores := [45, 72, 91, -3]
+    for s in scores:
+        try:
+            report := ScoreReport(s)
+            print(report.Summary())
+        catch (NegativeValueError err):
+            print(err.value)
+        finally:
+            pass

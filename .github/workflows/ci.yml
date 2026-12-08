@@ -21,10 +21,13 @@ jobs:
           test -f LICENSE
           test -f CONTRIBUTING.md
           test -f docs/LANGUAGE.md
+          test -f docs/GRAMMAR.md
           test -f docs/SYNTAX.md
           test -f docs/ARCHITECTURE.md
           test -f docs/COMPILER-INTEGRATION.md
+          test -f docs/COMPATIBILITY.md
           test -f docs/DEPLOYMENT.md
+          test -f language/grammar/qumulus.ebnf
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

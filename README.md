@@ -1,6 +1,6 @@
 # Qumulus
 
-> **Status:** Phase 0 (Project Setup Only) — Repository infrastructure, documentation, and playground shell initialized. Language specification, lexer, parser, AST, Binder, and compiler integration have **not** yet started.
+> **Status:** Phase 1 (Language Specification Complete) — Formal grammar, language specification, syntax reference, compatibility matrix, and example programs are complete. Lexer, parser, AST, Binder, and compiler implementation have **not** yet started (Phase 2+ pending authorization).
 
 **Qumulus** is an approachable, strongly typed, indentation-structured programming language inspired by Qucif, designed for clarity, predictable declarations, AI-assisted programming, and native compilation.
 
@@ -72,8 +72,8 @@ Qumulus/
 
 ## Roadmap
 
-- **Phase 0 — Project Setup (Current):** Workspace, public repository, directory structure, initial documentation, licensing boundaries, playground shell, and deployment templates. *(Complete — awaiting Phase 1 authorization)*
-- **Phase 1 — Language Specification:** Finalize formal grammar, syntax reference, semantics, and compatibility matrix.
+- **Phase 0 — Project Setup:** Workspace, public repository, directory structure, initial documentation, licensing boundaries, playground shell, and deployment templates. *(Complete)*
+- **Phase 1 — Language Specification (Current):** Finalized formal EBNF grammar ([language/grammar/qumulus.ebnf](language/grammar/qumulus.ebnf), [docs/GRAMMAR.md](docs/GRAMMAR.md)), language spec ([docs/LANGUAGE.md](docs/LANGUAGE.md)), syntax reference ([docs/SYNTAX.md](docs/SYNTAX.md)), compatibility matrix ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)), and examples ([examples/](examples/)). *(Complete — awaiting Phase 2 authorization)*
 - **Phase 2 — Public Language Frontend:** Implement lexer, parser, AST, source locations, and syntax diagnostics.
 - **Phase 3 — Binder & Semantic Analysis:** Implement symbol tables, scopes, type/valtype/global-function resolution, and semantic checks.
 - **Phase 4 — Private Compiler Adapter:** Connect the public frontend to the private native compiler ecosystem.

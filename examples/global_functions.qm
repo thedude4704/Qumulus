@@ -1,0 +1,12 @@
+unit Main
+
+int Add(int a, int b):
+    return a + b
+
+int Multiply(int a, int b):
+    return a * b
+
+action Main():
+    sum := Add(10, 20)
+    product := Multiply(sum, 2)
+    print(product)

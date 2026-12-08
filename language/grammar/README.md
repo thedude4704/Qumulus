@@ -1,3 +1,9 @@
 # Qumulus Grammar
 
-> **Phase 0 Placeholder:** Formal grammar rules will be specified in **Phase 1** (`docs/LANGUAGE.md`, `docs/SYNTAX.md`).
+> **Status:** Phase 1 Specification Complete.
+
+- Formal EBNF grammar: [qumulus.ebnf](qumulus.ebnf)
+- Prose grammar specification: [docs/GRAMMAR.md](../../docs/GRAMMAR.md)
+- Language specification: [docs/LANGUAGE.md](../../docs/LANGUAGE.md)
+
+Lexer and parser implementation will begin in **Phase 2**.
